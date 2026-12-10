@@ -213,6 +213,53 @@ Kumandanın her cihaz sınıfını (`Light`, `GarageDoor`) doğrudan bilmesi ve 
 
 ---
 
+## 7. Adapter Pattern (Adaptör Deseni)
+
+> **Kategori:** Yapısal (Structural)  
+> **Temel Amaç:** Bir sınıfın arayüzünü, istemcinin beklediği başka bir arayüze dönüştürerek uyumsuz arayüzlere sahip sınıfların birlikte çalışmasını sağlamak.
+
+### 📌 Senaryo & Problem
+Mevcut e-ticaret sisteminin standart `PaymentProcessor` (`processPayment`) arayüzü ile çalışması, ancak entegre edilmek istenen 3. parti ödeme kütüphanesinin (`StripeAPI`) farklı bir metot imzasına (`makeCharge`) sahip olması.
+
+#### ❌ Kötü Tasarım (Anti-pattern)
+Dış kütüphanenin metot isimlerini kullanabilmek için mevcut sistemin çekirdek kodlarını değiştirmek veya her yere `if-else` kontrolleri eklemek.
+
+#### ✅ Adapter Çözümü (Object Adapter - Composition)
+Sistemin beklediği hedef arayüzü (`PaymentProcessor`) uygulayan ve bünyesinde uyumsuz nesneyi (`StripeAPI`) barındıran bir aracı sınıf (`StripeAdapter`) yazılır. İstemci standart metodunu çağırdığında adaptör bu isteği arka planda dış kütüphanenin metoduna tercüme eder.
+
+### 🏗️ Sınıf Rolleri
+1. **Target Interface (`PaymentProcessor`):** İstemcinin kullandığı ve beklediği standart arayüz.
+2. **Adaptee (`StripeAPI`):** Sisteme entegre edilmek istenen ancak arayüzü uyumsuz olan mevcut/harici sınıf.
+3. **Adapter (`StripeAdapter`):** `Target` arayüzünü uygulayan ve `Adaptee` nesnesini sarmalayarak metot dönüşümünü yapan çevirici sınıf.
+4. **Client (`Main`):** Yalnızca `Target` arayüzü üzerinden işlem yapan istemci.
+
+---
+
+## 8. Facade Pattern (Ön Yüz Deseni)
+
+> **Kategori:** Yapısal (Structural)  
+> **Temel Amaç:** Karmaşık bir alt sistemdeki bir grup arayüze tek ve birleşik bir üst seviye arayüz sağlayarak alt sistemin kullanımını kolaylaştırmak.
+
+### 📌 Senaryo & Problem
+Bir ev sinema sisteminde film izlemek için ışıkların kısılması, projeksiyonun açılması, surround ses sisteminin ayarlanması ve medya oynatıcının başlatılması gibi bir dizi bağımlı işlemin sırasıyla yürütülmesi.
+
+#### ❌ Kötü Tasarım (Anti-pattern)
+İstemcinin (`Main`) tüm alt sistem cihazlarını ayrı ayrı tanıması ve her işlemde onlarca metot çağrısını doğru sırayla manuel olarak yönetmesi (High Coupling).
+
+#### ✅ Facade Çözümü (Principle of Least Knowledge / En Az Bilgi İlkesi)
+Tüm alt sistem nesnelerini bünyesinde barındıran ve karmaşık başlatma/kapatma adımlarını tek bir çatı altında orkestre eden bir `HomeTheaterFacade` sınıfı oluşturulur. İstemci yalnızca `watchMovie()` ve `endMovie()` metotlarını bilir; gerektiğinde alt sistem sınıflarına doğrudan erişim de kısıtlanmaz.
+
+### 🏗️ Sınıf Rolleri
+1. **Facade (`HomeTheaterFacade`):** Hangi alt sistem sınıflarının hangi sırayla çağrılacağını bilen ve istemciye sadeleştirilmiş metotlar sunan ön yüz sınıfı.
+2. **Subsystem Classes (`TheaterLights`, `Projector`, `SoundSystem`, `StreamingPlayer`):** Asıl işlevleri yerine getiren, Facade sınıfından habersiz bağımsız bileşenler.
+3. **Client (`Main`):** Alt sistemlerle doğrudan muhatap olmak yerine Facade arayüzünü kullanan istemci.
+
+---
+
+### ⚖️ Adapter vs. Facade Farkı
+* **Adapter:** Mevcut bir arayüzü **değiştirerek / dönüştürerek** uyumsuz iki yapıyı birbirine bağlar (1'e 1 dönüşüm).
+* **Facade:** Karmaşık bir arayüzler topluluğunu **sadeleştirerek** yeni ve basit bir giriş kapısı sunar (Çoktan 1'e sadeleştirme).
+
 ---
 
 ## 📌 Tasarım Desenlerinde Kullanılan Temel OOP & Yazılım İlkeleri
