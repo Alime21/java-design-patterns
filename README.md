@@ -262,6 +262,35 @@ Tüm alt sistem nesnelerini bünyesinde barındıran ve karmaşık başlatma/kap
 
 ---
 
+## 9. Template Method Pattern (Şablon Metot Deseni)
+
+> **Kategori:** Davranışsal (Behavioral)  
+> **Temel Amaç:** Bir metot içerisinde bir algoritmanın iskeletini tanımlamak ve bazı adımların gerçekleştirilmesini alt sınıflara bırakmak. Alt sınıfların, algoritmanın genel yapısını ve adım sırasını değiştirmeden belirli adımları yeniden tanımlamasına olanak tanır.
+
+### 📌 Senaryo & Problem
+Çay (`Tea`) ve Kahve (`Coffee`) hazırlama süreçlerinin modellenmesi. Her iki içecekte de su kaynatma ve fincana dökme adımları aynıyken; demleme ve çeşni (limon/süt) ekleme adımları farklılık gösterir.
+
+#### ❌ Kötü Tasarım (Anti-pattern)
+Her içecek sınıfında ortak adımları tekrar tekrar yazmak (kod tekrarı / code duplication) ve algoritma adımlarının sırasını koruyamamak.
+
+#### ✅ Template Method Çözümü (Inheritance & Hollywood Principle)
+* Soyut üst sınıfta (`CaffeineBeverage`) algoritmanın akışını belirleyen `final void prepareRecipe()` şablon metodu tanımlanır.
+* Ortak adımlar (`boilWater`, `pourInCup`) üst sınıfta yazılır; değişen adımlar (`brew`, `addCondiments`) `abstract` bırakılarak alt sınıflara (`Tea`, `Coffee`) devredilir.
+* İsteğe bağlı adımlar için alt sınıfların ezebileceği **Hook (Kanca)** metotlar (`customerWantsCondiments`) sağlanır.
+
+### 🏗️ Sınıf Rolleri
+1. **Abstract Class (`CaffeineBeverage`):** Algoritmanın iskeletini tutan `final` şablon metodunu ve soyut/kanca adımları barındıran temel sınıf.
+2. **Concrete Classes (`Coffee`, `Tea`):** Soyut adımları kendi iş kurallarına göre dolduran alt sınıflar.
+3. **Client (`Main`):** Şablon metodu çağırarak süreci başlatan istemci.
+
+---
+
+### ⚖️ Strategy vs. Template Method Farkı
+* **Template Method:** **Kalıtım (`extends`)** ile algoritmanın *belirli adımlarını* özelleştirir.
+* **Strategy:** **Bileşim (`HAS-A`)** ile algoritmanın *tamamını* çalışma anında değiştirir.
+
+---
+
 ## 📌 Tasarım Desenlerinde Kullanılan Temel OOP & Yazılım İlkeleri
 
 Bu projede uygulanan tüm desenler, nesne yönelimli programlamanın (OOP) ve SOLID ilkelerinin somut birer yansımasıdır. İleride dönüp bakıldığında kod parçalarıyla birlikte hatırlanması gereken temel kavramlar:
