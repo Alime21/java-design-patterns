@@ -291,6 +291,28 @@ Her içecek sınıfında ortak adımları tekrar tekrar yazmak (kod tekrarı / c
 
 ---
 
+## 10. Iterator Pattern (Yineleyici Deseni)
+
+> **Kategori:** Davranışsal (Behavioral)  
+> **Temel Amaç:** Bir koleksiyonun (dizi, liste, ağaç vb.) altta yatan temsilini/iç yapısını açığa çıkarmadan elemanlarına sıralı olarak erişmek.
+
+### 📌 Senaryo & Problem
+Bir çalma listesinde (`Playlist`) şarkıların tutulması ve istemcinin bu şarkıları sırayla gezmesi.
+
+#### ❌ Kötü Tasarım (Anti-pattern)
+İstemcinin koleksiyonun veri yapısına (`String[]`, `ArrayList`, `Set` vb.) göre farklı döngü ve erişim mantıkları yazması; koleksiyon yapısı değiştiğinde gezinme kodlarının kırılması.
+
+#### ✅ Iterator Çözümü
+Gezinme mantığı ayrı bir `Iterator` nesnesine ayrılır. Tüm koleksiyonlar ortak `hasNext()` ve `next()` arayüzü üzerinden dolaşılır; istemci koleksiyonun iç yapısına bağımlı kalmaz.
+
+### 🏗️ Sınıf Rolleri
+1. **Iterator Interface (`Iterator<T>`):** Eleman var mı (`hasNext()`) ve sıradaki eleman nedir (`next()`) sözleşmesini tanımlar.
+2. **Concrete Iterator (`SongIterator`):** Mevcut gezinme konumunu (`position`) tutan ve geçiş mantığını işleten sınıf.
+3. **Aggregate / Collection (`Playlist`):** Veriyi barındıran ve kendine uygun bir `Iterator` üreten (`createIterator()`) sınıf.
+4. **Client (`Main`):** İç yapı detaylarını bilmeden `Iterator` arayüzü ile elemanları gezen istemci.
+
+---
+
 ## 📌 Tasarım Desenlerinde Kullanılan Temel OOP & Yazılım İlkeleri
 
 Bu projede uygulanan tüm desenler, nesne yönelimli programlamanın (OOP) ve SOLID ilkelerinin somut birer yansımasıdır. İleride dönüp bakıldığında kod parçalarıyla birlikte hatırlanması gereken temel kavramlar:
