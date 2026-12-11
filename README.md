@@ -313,6 +313,28 @@ Gezinme mantığı ayrı bir `Iterator` nesnesine ayrılır. Tüm koleksiyonlar 
 
 ---
 
+## 11. Composite Pattern (Bileşik Deseni)
+
+> **Kategori:** Yapısal (Structural)  
+> **Temel Amaç:** Nesneleri ağaç yapıları şeklinde oluşturarak parça-bütün (part-whole) hiyerarşilerini temsil etmek; istemcilerin tekil nesnelerle nesne bileşimlerini aynı şekilde kullanabilmesini sağlamak.
+
+### 📌 Senaryo & Problem
+Dosya ve klasörlerden oluşan bir dizin ağacının modellenmesi. Klasörlerin içinde hem tekil dosyalar hem de başka alt klasörler bulunabilir.
+
+#### ❌ Kötü Tasarım (Anti-pattern)
+İstemcinin nesnenin tipini (`instanceof` vb.) kontrol ederek tekil eleman ve grup eleman için ayrı kod akışları yazması; ağaç derinleştikçe gezinme ve hesaplama mantığının karmaşıklaşması.
+
+#### ✅ Composite Çözümü
+Hem tekil eleman (`File`) hem de grup elemanı (`Folder`) ortak `FileSystemComponent` arayüzünü uygular. `Folder` sınıfı içinde `List<FileSystemComponent>` tutar ve çağrılan işlemleri (`showDetails`, `getSize`) alt bileşenlerine özyinelemeli (recursive) olarak devreder.
+
+### 🏗️ Sınıf Rolleri
+1. **Component (`FileSystemComponent`):** Hem tekil (Leaf) hem de bileşik (Composite) nesneler için ortak arayüz.
+2. **Leaf (`File`):** Ağacın en uçtaki, alt bileşeni olmayan tekil elemanı.
+3. **Composite (`Folder`):** Alt `FileSystemComponent` nesnelerini bünyesinde barındıran, ekleme/çıkarma yapabilen ve işlemleri çocuklarına delege eden grup sınıfı.
+4. **Client (`Main`):** Tekil veya bileşik yapıyı ayırt etmeksizin ortak arayüz üzerinden kullanan istemci.
+
+---
+
 ## 📌 Tasarım Desenlerinde Kullanılan Temel OOP & Yazılım İlkeleri
 
 Bu projede uygulanan tüm desenler, nesne yönelimli programlamanın (OOP) ve SOLID ilkelerinin somut birer yansımasıdır. İleride dönüp bakıldığında kod parçalarıyla birlikte hatırlanması gereken temel kavramlar:
