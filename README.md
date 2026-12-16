@@ -335,6 +335,34 @@ Hem tekil eleman (`File`) hem de grup elemanı (`Folder`) ortak `FileSystemCompo
 
 ---
 
+## 12. State Pattern (Durum Deseni)
+
+> **Kategori:** Davranışsal (Behavioral)  
+> **Temel Amaç:** Bir nesnenin iç durumu (`currentState`) değiştiğinde davranışını da değiştirmek; dışarıdan aynı metotlar çağrılırken nesnenin bulunduğu duruma göre farklı tepkiler üretmek.
+
+### 📌 Senaryo & Problem
+Kalan bardak sayısına ve para/seçim sırasına göre davranışı değişen bir kahve makinesi (`CoffeeMachine`).
+
+#### ❌ Kötü Tasarım (Anti-pattern)
+Durumları sayı veya bayrak (`enum`/`int`) değişkenleriyle tutup her metodun (`insertCoin`, `selectCoffee`, `refill`) içine iç içe `if-else` / `switch` blokları yazmak; yeni bir durum eklendiğinde tüm metotların kırılgan hale gelmesi.
+
+#### ✅ State Çözümü
+Her durum (`IdleState`, `CoinInsertedState`, `OutOfCoffeeState`) kendi sınıfına ayrılır ve ortak `CoffeeMachineState` arayüzünü uygular. `CoffeeMachine` nesnesi kurulurken kendi `this` referansını durumlara verir; dışarıdan gelen çağrıları o anki `currentState` nesnesine devreder (`currentState.insertCoin()`). Durum nesneleri de gerekli geçişleri `machine.setState(machine.get...State())` üzerinden makineye bildirir.
+
+### 🔁 Durum Geçiş Akışı
+* **Başlangıç (`coffeeCups > 0`):** `IdleState`
+* **Para atılınca (`insertCoin()`):** `IdleState` $\rightarrow$ `machine.setState(machine.getCoinInsertedState())` $\rightarrow$ `CoinInsertedState`
+* **Kahve seçilince (`selectCoffee()`):** Bardak sayısı azaltılır (`decreaseCup()`); bardak kaldıysa `IdleState`, bittiyse `OutOfCoffeeState` durumuna geçilir.
+* **Dolum yapılınca (`refill(cups)`):** `OutOfCoffeeState` içinde bardak eklenir ve `IdleState` durumuna dönülür.
+
+### 🏗️ Sınıf Rolleri
+1. **State Interface (`CoffeeMachineState`):** Tüm durumların uygulaması gereken işlem sözleşmesi (`insertCoin`, `selectCoffee`, `refill`).
+2. **Context (`CoffeeMachine`):** `coffeeCups` sayacını, `currentState` referansını ve hazır durum nesnelerini tutan makine sınıfı; `this` ile durumlara bağlanır ve `setState(...)` ile durumu günceller.
+3. **Concrete States (`IdleState`, `CoinInsertedState`, `OutOfCoffeeState`):** Kendi durumlarına özgü davranışları uygulayan ve `machine.setState(...)` ile makineyi bir sonraki duruma geçiren sınıflar.
+4. **Client (`Main`):** Senaryoyu kurup makine metotlarını çağırarak durum geçişlerini test eden sınıf.
+
+---
+
 ## 📌 Tasarım Desenlerinde Kullanılan Temel OOP & Yazılım İlkeleri
 
 Bu projede uygulanan tüm desenler, nesne yönelimli programlamanın (OOP) ve SOLID ilkelerinin somut birer yansımasıdır. İleride dönüp bakıldığında kod parçalarıyla birlikte hatırlanması gereken temel kavramlar:
