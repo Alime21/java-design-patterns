@@ -362,6 +362,42 @@ Her durum (`IdleState`, `CoinInsertedState`, `OutOfCoffeeState`) kendi sınıfı
 4. **Client (`Main`):** Senaryoyu kurup makine metotlarını çağırarak durum geçişlerini test eden sınıf.
 
 ---
+## 13. Proxy Pattern (Vekil Deseni)
+
+> **Kategori:** Yapısal (Structural)  
+> **Temel Amaç:** Gerçek nesneye (`RealSubject`) doğrudan erişmek yerine araya bir vekil (`Proxy`) koyarak erişimi kontrol etmek; nesnenin uzak olması, oluşturma maliyetinin yüksek olması veya yetki gerektirmesi durumlarını sarmalamak.
+
+### 📌 Temel Fikir & Neden Kullanılır?
+İstemci (`Client`) ve gerçek nesne (`RealSubject`) aynı arayüzü (`Subject`) paylaşır. İstemci vekil üzerinden çağrı yapar; vekil gerekirse önce ağ/önbellek/yetki işlemini yürütür, sonra çağrıyı gerçek nesneye iletir veya reddeder.
+
+### 🧭 Slayttaki 3 Proxy Türü
+
+1. **Remote Proxy (RMI — `com.pattern.proxy.remote`)**
+   * **Problem:** Farklı bir JVM / makinedeki nesneye doğrudan heap referansı verilemez.
+   * **Çözüm:** `java.rmi.Remote` arayüzü (`throws RemoteException`, primitive/`Serializable` tipler), `UnicastRemoteObject` servisi ve RMI Registry (`rebind` / `lookup`) üzerinden stub/vekille uzaktan okuma (`GumballMonitorClient`).
+   * **Tarihsel/Sınav Notu:** Eski müfredatta `rmic` ile stub/skeleton üretimi anlatılır; modern Java'da dinamik/RMI altyapısı bu süreci soyutlar. Ağ üzerinden bütün `GumballMachine` nesnesini taşımaktan kaçınmak gerekir.
+
+2. **Virtual Proxy (Lazy Loading — `com.pattern.proxy.virtual`)**
+   * **Problem:** Ağır nesnelerin (büyük görseller, pahalı raporlar) açılışta yüklenmesi bellek ve süre kaybı yaratır.
+   * **Çözüm:** `VirtualImageProxy`, ilk `display()` çağrısına kadar `HighResImage` nesnesini oluşturmaz; sonraki çağrılarda mevcut örneği kullanır.
+
+3. **Protection Proxy & Java Dynamic Proxy (`com.pattern.proxy.protection`)**
+   * **Problem:** Nesne metotlarının kim tarafından çağrılabileceğini iş mantığına `if-else` doldurmadan denetlemek.
+   * **Çözüm:** `java.lang.reflect.Proxy.newProxyInstance(...)` ile çalışma zamanında vekil üretilir. Tüm çağrılar `InvocationHandler.invoke(...)` içine düşer; `OwnerInvocationHandler` kişinin kendi puanını vermesini, `NonOwnerInvocationHandler` ise başkasının profilini düzenlemesini engeller (`IllegalAccessException`).
+
+### ⚖️ Karşılaştırma Tablosu
+
+| Tür | Odak | Örnek |
+| :--- | :--- | :--- |
+| **Remote Proxy** | Farklı JVM / ağ üzerinden erişim | `GumballMachineRemote` (RMI) |
+| **Virtual Proxy** | Pahalı nesnenin geç yüklenmesi | `VirtualImageProxy` |
+| **Protection Proxy** | Metot bazında yetki/erişim kontrolü | `PersonBean` + `InvocationHandler` |
+
+### 🔁 State Pattern ile Farkı
+* **State:** Nesnenin **iç durumu** (`currentState`) değişir ve aynı metot farklı davranış üretir.
+* **Proxy:** Nesnenin **dışarıdan erişim yolu** kontrol edilir (uzak çağrı, lazy-load, yetki).
+
+---
 
 ## 📌 Tasarım Desenlerinde Kullanılan Temel OOP & Yazılım İlkeleri
 
